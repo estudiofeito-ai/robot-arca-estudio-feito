@@ -1,0 +1,36 @@
+name: Descarga Semanal ARCA a Google Drive
+
+on:
+  schedule:
+    - cron: '30 11 * * 1'
+  workflow_dispatch:
+
+jobs:
+  descargar-arca:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar codigo del repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Instalar dependencias y navegador
+        run: |
+          npm install
+          npx playwright install chromium
+
+      - name: Preparar archivos de prueba en la nube
+        run: |
+          echo "$GOOGLE_SERVICE_ACCOUNT_JSON" > service_account.json
+          echo "$CREDENCIALES_CSV" > credenciales.csv
+
+      - name: Ejecutar robot y subir CSV a Google Drive
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          CREDENCIALES_CSV: ${{ secrets.CREDENCIALES_CSV }}
+          DRIVE_FOLDER_ID: "1A6pOoIrBdWDL1npedgVqbuR1llzRZWbY"
+          MESES_ATRAS: "12"
+        run: node subir_y_descargar.js
